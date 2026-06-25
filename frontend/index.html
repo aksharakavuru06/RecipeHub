@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RecipeHub | Cook, Share & Enjoy</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Extra styles for add-recipe form — matches site light theme */
+.add-form-field {
+  width: 100%;
+  padding: 14px 16px;
+  background: #ffffff;
+  border: 1px solid rgba(0,0,0,0.07);
+  border-radius: 14px;
+  color: #333;
+  font-size: 15px;
+  font-family: 'Poppins', sans-serif;
+  box-sizing: border-box;
+  outline: none;
+  transition: border 0.25s, box-shadow 0.25s;
+  margin-top: 4px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+}
+.add-form-field:focus {
+  border-color: #ff6b35;
+  box-shadow: 0 0 0 3px rgba(255,107,53,0.12);
+}
+.add-form-field option { background: #fff; color: #333; }
+.toggle-bar { display: flex; gap: 8px; margin-bottom: 8px; }
+.toggle-bar button {
+  padding: 6px 18px; border: 2px solid #e5e7eb; border-radius: 50px;
+  font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s;
+  font-family: 'Poppins', sans-serif;
+}
+.toggle-bar button.on  { background: linear-gradient(135deg,#ff6b35,#ff9f1c); color: #fff; border-color: transparent; }
+.toggle-bar button.off { background: #fff; color: #4b5563; }
+.toggle-bar button.off:hover { background: #f3f4f6; }
+#imgPreview { width:100%; max-height:200px; object-fit:cover; border-radius:12px; margin-top:10px; display:none; }
+.form-label { display:block; margin-bottom:6px; font-weight:600; color:#4b5563; font-size:14px; }
+.add-section-inner { display:flex; flex-direction:column; gap:16px; }
+.submit-btn {
+  width:100%; padding:16px; background: linear-gradient(135deg, #ff6b35, #ff9f1c);
+  border:none; border-radius:50px; color:#fff; font-size:17px; font-weight:700;
+  cursor:pointer; font-family:'Poppins',sans-serif; transition: all 0.3s;
+  box-shadow: 0 8px 25px rgba(255,107,53,0.3);
+}
+.submit-btn:disabled { opacity:0.6; cursor:not-allowed; }
+.submit-btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(255,107,53,0.45); }
+</style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+<nav>
+  <div class="logo">🍽 RecipeHub</div>
+  <ul>
+    <li><a href="#home">Home</a></li>
+    <li><a href="#recipes">Recipes</a></li>
+    <li><a href="#categories">Categories</a></li>
+    <li><a href="#addSection">Add Recipe</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="home" class="hero">
+  <div class="hero-content">
+    <h1>Discover Amazing Recipes</h1>
+    <p>Cook Delicious Food Like a Chef</p>
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="Search recipes...">
+      <button id="searchBtn"><i class="fas fa-search"></i> Search</button>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats">
+  <div class="stat"><h2>100+</h2><p>Recipes</p></div>
+  <div class="stat"><h2>20+</h2><p>Categories</p></div>
+  <div class="stat"><h2>500+</h2><p>Food Lovers</p></div>
+  <div class="stat"><h2>4.9★</h2><p>Rating</p></div>
+</section>
+
+<!-- CATEGORIES -->
+<section id="categories" class="categories">
+  <h2>Popular Categories</h2>
+  <div class="category-container">
+    <div class="category active" data-category="All">All</div>
+    <div class="category" data-category="Breakfast">🍳 Breakfast</div>
+    <div class="category" data-category="Desserts">🍰 Desserts</div>
+    <div class="category" data-category="Juices">🥤 Juices</div>
+    <div class="category" data-category="Meals">🍛 Meals</div>
+  </div>
+</section>
+
+<!-- RECIPES -->
+<section id="recipes" class="recipes">
+  <h2>Trending Recipes</h2>
+  <div class="recipe-grid" id="recipeGrid">
+    <div class="no-recipes"><i class="fas fa-spinner fa-spin"></i><p>Loading...</p></div>
+  </div>
+</section>
+
+<!-- VIEW MODAL -->
+<div class="modal" id="recipeModal">
+  <div class="modal-content">
+    <span class="close" id="closeRecipeModal">&times;</span>
+    <div class="modal-header">
+      <h2 id="recipeTitle"></h2>
+      <div class="recipe-meta">
+        <span id="recipeAuthor"></span>
+        <span id="recipeAuthorBio"></span>
+      </div>
+    </div>
+    <div id="modalVideoContainer" class="modal-media"></div>
+    <div class="modal-body">
+      <div class="recipe-details-section">
+        <h4><i class="fas fa-list-ul"></i> Ingredients</h4>
+        <ul id="recipeIngredientsList" class="checklist"></ul>
+      </div>
+      <div class="recipe-details-section">
+        <h4><i class="fas fa-tasks"></i> Steps</h4>
+        <ol id="recipeStepsList" class="steps-list"></ol>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button id="editRecipeBtn" class="btn-secondary"><i class="fas fa-edit"></i> Edit</button>
+      <button id="deleteRecipeBtn" class="btn-danger"><i class="fas fa-trash-alt"></i> Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal" id="editModal">
+  <div class="modal-content">
+    <span class="close" id="closeEditModal">&times;</span>
+    <h2>Edit Recipe</h2>
+    <form id="editForm">
+      <input type="hidden" id="editRecipeId">
+      <div class="form-group">
+        <label>Recipe Name</label>
+        <input type="text" id="editRecipeName" required placeholder="Recipe Name" class="add-form-field">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="editAuthor" required placeholder="Author" class="add-form-field">
+        </div>
+        <div class="form-group">
+          <label>Bio / Title</label>
+          <input type="text" id="editAuthorBio" required placeholder="Bio" class="add-form-field">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category</label>
+          <select id="editRecipeCategory" required class="add-form-field">
+            <option value="Breakfast">Breakfast</option>
+            <option value="Desserts">Desserts</option>
+            <option value="Juices">Juices</option>
+            <option value="Meals">Meals</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Image URL</label>
+          <input type="text" id="editRecipeImage" required placeholder="https://..." class="add-form-field">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Replace Video</label>
+        <input type="file" id="editRecipeVideo" accept="video/*" class="add-form-field">
+      </div>
+      <div class="form-group">
+        <label>Ingredients</label>
+        <textarea id="editRecipeIngredients" required placeholder="Enter ingredients" class="add-form-field" rows="4"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Steps</label>
+        <textarea id="editRecipeSteps" required placeholder="Enter steps" class="add-form-field" rows="4"></textarea>
+      </div>
+      <button type="submit" class="btn-submit">Update Recipe</button>
+    </form>
+  </div>
+</div>
+
+  <!-- ADD RECIPE -->
+<section class="add-recipe" id="addSection">
+  <h2>Add Your Recipe</h2>
+  <div class="add-section-inner" style="max-width:700px;margin:auto;background:rgba(255,255,255,0.65);padding:40px;border-radius:24px;border:1px solid rgba(255,255,255,0.4);box-shadow:0 15px 35px rgba(0,0,0,0.04);">
+
+    <!-- Row 1 -->
+    <div class="form-row" style="display:flex;gap:12px">
+      <div style="flex:1">
+        <label class="form-label">Recipe Name *</label>
+        <input type="text" id="fName" placeholder="Recipe Name" class="add-form-field">
+      </div>
+      <div style="flex:1">
+        <label class="form-label">Category *</label>
+        <select id="fCategory" class="add-form-field">
+          <option value="">-- Select --</option>
+          <option value="Breakfast">Breakfast</option>
+          <option value="Desserts">Desserts</option>
+          <option value="Juices">Juices</option>
+          <option value="Meals">Meals</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Row 2 -->
+    <div class="form-row" style="display:flex;gap:12px">
+      <div style="flex:1">
+        <label class="form-label">Your Name *</label>
+        <input type="text" id="fAuthor" placeholder="Your Name" class="add-form-field">
+      </div>
+      <div style="flex:1">
+        <label class="form-label">Bio / Title *</label>
+        <input type="text" id="fBio" placeholder="Bio / Title" class="add-form-field">
+      </div>
+    </div>
+
+    <!-- Image -->
+    <div>
+      <label class="form-label">Recipe Image *</label>
+      <div class="toggle-bar">
+        <button type="button" id="btnUrl"  class="on"  onclick="setImgMode('url')">🔗 Paste URL</button>
+        <button type="button" id="btnFile" class="off" onclick="setImgMode('file')">📁 Upload File</button>
+      </div>
+      <input type="text"   id="fImgUrl"  placeholder="Paste image URL here..." class="add-form-field"
+             oninput="doPreview()" onpaste="setTimeout(doPreview,50)">
+      <input type="file"   id="fImgFile" accept="image/*" class="add-form-field" style="display:none"
+             onchange="doPreviewFile(this)">
+      <img id="imgPreview" src="" alt="Preview">
+    </div>
+
+    <!-- Video -->
+    <div>
+      <label class="form-label">Video</label>
+      <input type="file" id="fVideo" accept="video/*" class="add-form-field">
+    </div>
+
+    <!-- Ingredients -->
+    <div>
+      <label class="form-label">Ingredients *</label>
+      <textarea id="fIngredients" placeholder="Enter ingredients" class="add-form-field" rows="5"></textarea>
+    </div>
+
+    <!-- Steps -->
+    <div>
+      <label class="form-label">Steps *</label>
+      <textarea id="fSteps" placeholder="Enter steps" class="add-form-field" rows="5"></textarea>
+    </div>
+
+    <!-- Submit -->
+    <button id="submitBtn" class="submit-btn" onclick="doAddRecipe()">
+      🍽 Add Recipe
+    </button>
+
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact">
+  <h2>Contact Us</h2>
+  <p>Have questions? We'd love to hear from you!</p>
+  <div class="contact-container">
+    <div class="contact-card"><i class="fas fa-phone"></i><h3>Phone</h3><p>+91 9345678910</p></div>
+    <div class="contact-card"><i class="fas fa-envelope"></i><h3>Email</h3><p>recipehub@gmail.com</p></div>
+    <div class="contact-card"><i class="fas fa-map-marker-alt"></i><h3>Location</h3><p>Visakhapatnam, India</p></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <h3>RecipeHub 🍽</h3>
+  <p>Cook • Share • Enjoy &copy; 2026. All rights reserved.</p>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  CONFIG
+// ═══════════════════════════════════════════════════════════
+const API = 'http://localhost:5000';
+let allRecipes     = [];
+let activeCategory = 'All';
+let currentId      = null;
+let imgMode        = 'url';
+
+// ═══════════════════════════════════════════════════════════
+//  IMAGE MODE TOGGLE
+// ═══════════════════════════════════════════════════════════
+function setImgMode(mode) {
+  imgMode = mode;
+  const urlIn  = document.getElementById('fImgUrl');
+  const fileIn = document.getElementById('fImgFile');
+  const bUrl   = document.getElementById('btnUrl');
+  const bFile  = document.getElementById('btnFile');
+  const prev   = document.getElementById('imgPreview');
+
+  if (mode === 'url') {
+    urlIn.style.display  = 'block';
+    fileIn.style.display = 'none';
+    bUrl.className  = 'on';
+    bFile.className = 'off';
+  } else {
+    urlIn.style.display  = 'none';
+    fileIn.style.display = 'block';
+    bUrl.className  = 'off';
+    bFile.className = 'on';
+  }
+  prev.style.display = 'none';
+  prev.src = '';
+}
+
+function doPreview() {
+  const url  = document.getElementById('fImgUrl').value.trim();
+  const prev = document.getElementById('imgPreview');
+  if (url) {
+    prev.src = url;
+    prev.style.display = 'block';
+    prev.onerror = () => { prev.style.display = 'none'; };
+  } else {
+    prev.style.display = 'none';
+  }
+}
+
+function doPreviewFile(input) {
+  const prev = document.getElementById('imgPreview');
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => { prev.src = e.target.result; prev.style.display = 'block'; };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ADD RECIPE (onclick, no form submit)
+// ═══════════════════════════════════════════════════════════
+async function doAddRecipe() {
+  const name        = document.getElementById('fName').value.trim();
+  const category    = document.getElementById('fCategory').value;
+  const author      = document.getElementById('fAuthor').value.trim();
+  const authorBio   = document.getElementById('fBio').value.trim();
+  const ingredients = document.getElementById('fIngredients').value.trim();
+  const steps       = document.getElementById('fSteps').value.trim();
+  const videoFile   = document.getElementById('fVideo').files[0];
+  const imageFile   = document.getElementById('fImgFile').files[0];
+
+  if (!name)        { alert('Enter Recipe Name');    return; }
+  if (!category)    { alert('Select a Category');    return; }
+  if (!author)      { alert('Enter Your Name');      return; }
+  if (!authorBio)   { alert('Enter Bio/Title');      return; }
+  if (!ingredients) { alert('Enter Ingredients');    return; }
+  if (!steps)       { alert('Enter Steps');          return; }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled    = true;
+  btn.textContent = '⏳ Please wait...';
+
+  try {
+    // ── Image ──────────────────────────────────────────────
+    let imageUrl = '';
+    if (imgMode === 'file') {
+      if (!imageFile) throw new Error('Please select an image file to upload.');
+      btn.textContent = '📤 Uploading image...';
+      const fd = new FormData();
+      fd.append('image', imageFile);
+      const r = await fetch(API + '/uploadImage', { method: 'POST', body: fd });
+      const d = await r.json();
+      if (!r.ok) throw new Error('Image upload failed: ' + (d.error || r.status));
+      imageUrl = d.imageUrl;
+    } else {
+      imageUrl = document.getElementById('fImgUrl').value.trim();
+      if (!imageUrl) { throw new Error('Please paste an image URL or switch to Upload File mode.'); }
+    }
+
+    // ── Video ──────────────────────────────────────────────
+    let videoUrl = '';
+    if (videoFile) {
+      btn.textContent = '📤 Uploading video (may take a minute)...';
+      const fd = new FormData();
+      fd.append('video', videoFile);
+      const r = await fetch(API + '/uploadVideo', { method: 'POST', body: fd });
+      const d = await r.json();
+      if (!r.ok) throw new Error('Video upload failed: ' + (d.error || r.status));
+      videoUrl = d.videoUrl;
+    }
+
+    // ── Save ───────────────────────────────────────────────
+    btn.textContent = '💾 Saving...';
+    const res = await fetch(API + '/addRecipe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, author, authorBio, category, image: imageUrl, video: videoUrl, ingredients, steps })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error('Save failed: ' + (data.error || res.status));
+
+    // ── Success ────────────────────────────────────────────
+    alert('✅ Recipe Added Successfully!');
+
+    // Reset fields
+    document.getElementById('fName').value        = '';
+    document.getElementById('fCategory').value    = '';
+    document.getElementById('fAuthor').value      = '';
+    document.getElementById('fBio').value         = '';
+    document.getElementById('fIngredients').value = '';
+    document.getElementById('fSteps').value       = '';
+    document.getElementById('fVideo').value       = '';
+    document.getElementById('fImgUrl').value      = '';
+    document.getElementById('fImgFile').value     = '';
+    setImgMode('url');
+
+    await loadRecipes();
+    document.getElementById('recipes').scrollIntoView({ behavior: 'smooth' });
+
+  } catch (err) {
+    alert('❌ ' + err.message);
+    console.error(err);
+  } finally {
+    btn.disabled    = false;
+    btn.textContent = '🍽 Add Recipe';
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  LOAD & DISPLAY RECIPES
+// ═══════════════════════════════════════════════════════════
+async function loadRecipes() {
+  const grid = document.getElementById('recipeGrid');
+  try {
+    const res = await fetch(API + '/recipes');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    allRecipes = await res.json();
+    filterRecipes();
+  } catch (err) {
+    grid.innerHTML = `<div class="no-recipes"><i class="fas fa-plug" style="color:#ef4444;font-size:36px"></i><p style="color:#ef4444;margin-top:10px">Cannot connect to server at ${API}<br><strong>Make sure backend is running and open this page at http://localhost:5000</strong></p></div>`;
+  }
+}
+
+function filterRecipes() {
+  const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+  const filtered = allRecipes.filter(r => {
+    const matchCat = activeCategory === 'All' || r.category === activeCategory;
+    const matchQ   = !q || r.name.toLowerCase().includes(q) || (r.author || '').toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+  renderCards(filtered);
+}
+
+function renderCards(list) {
+  const grid = document.getElementById('recipeGrid');
+  grid.innerHTML = '';
+  if (!list.length) {
+    grid.innerHTML = `<div class="no-recipes"><i class="fas fa-utensils"></i><p>No recipes yet. Add one below!</p></div>`;
+    return;
+  }
+  const favs = JSON.parse(localStorage.getItem('rh_favs') || '[]');
+  list.forEach(r => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-img-wrapper">
+        <span class="card-category-tag">${r.category}</span>
+        <img src="${r.image}" alt="${r.name}"
+             onerror="this.src='https://images.unsplash.com/photo-1495521821757-a1efb6729352?auto=format&fit=crop&w=800&q=80'">
+      </div>
+      <div class="content">
+        <div class="card-info">
+          <h3>${r.name}</h3>
+          <p><i class="fas fa-user-circle"></i> By ${r.author}</p>
+          <p><i class="fas fa-tag"></i> ${r.category}</p>
+        </div>
+        <div class="card-buttons">
+          <button class="view-btn"><i class="fas fa-eye"></i> View Recipe</button>
+          <button class="favorite ${favs.includes(r._id) ? 'active' : ''}"><i class="fas fa-heart"></i></button>
+        </div>
+      </div>`;
+    card.querySelector('.view-btn').addEventListener('click', () => openModal(r._id));
+    card.querySelector('.favorite').addEventListener('click', e => toggleFav(e, r._id));
+    grid.appendChild(card);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  FAVORITES
+// ═══════════════════════════════════════════════════════════
+function toggleFav(e, id) {
+  let favs = JSON.parse(localStorage.getItem('rh_favs') || '[]');
+  if (favs.includes(id)) { favs = favs.filter(f => f !== id); e.currentTarget.classList.remove('active'); }
+  else                   { favs.push(id); e.currentTarget.classList.add('active'); }
+  localStorage.setItem('rh_favs', JSON.stringify(favs));
+}
+
+// ═══════════════════════════════════════════════════════════
+//  VIEW MODAL
+// ═══════════════════════════════════════════════════════════
+function openModal(id) {
+  const r = allRecipes.find(x => x._id === id);
+  if (!r) return;
+  currentId = id;
+
+  document.getElementById('recipeTitle').textContent   = r.name;
+  document.getElementById('recipeAuthor').innerHTML    = `<i class="fas fa-user"></i> By ${r.author}`;
+  document.getElementById('recipeAuthorBio').innerHTML = `<i class="fas fa-info-circle"></i> ${r.authorBio}`;
+
+  const box = document.getElementById('modalVideoContainer');
+  if (r.video && r.video.trim()) {
+    box.innerHTML = `<video src="${r.video}" controls width="100%" style="border-radius:12px" preload="metadata"></video>`;
+  } else {
+    box.innerHTML = `<img src="${r.image}" alt="${r.name}" style="width:100%;height:100%;object-fit:cover;border-radius:12px"
+                          onerror="this.src='https://images.unsplash.com/photo-1495521821757-a1efb6729352?auto=format&fit=crop&w=800&q=80'">`;
+  }
+
+  const il = document.getElementById('recipeIngredientsList');
+  il.innerHTML = '';
+  (r.ingredients || '').split('\n').filter(x => x.trim()).forEach(i => { const li = document.createElement('li'); li.textContent = i.trim(); il.appendChild(li); });
+
+  const sl = document.getElementById('recipeStepsList');
+  sl.innerHTML = '';
+  (r.steps || '').split('\n').filter(x => x.trim()).forEach(s => { const li = document.createElement('li'); li.textContent = s.trim(); sl.appendChild(li); });
+
+  document.getElementById('recipeModal').style.display = 'block';
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DELETE
+// ═══════════════════════════════════════════════════════════
+document.getElementById('deleteRecipeBtn').addEventListener('click', async () => {
+  if (!currentId || !confirm('Delete this recipe?')) return;
+  try {
+    const res = await fetch(API + '/recipe/' + currentId, { method: 'DELETE' });
+    if (!res.ok) throw new Error((await res.json()).error);
+    alert('Deleted!');
+    document.getElementById('recipeModal').style.display = 'none';
+    await loadRecipes();
+  } catch (err) { alert('Delete failed: ' + err.message); }
+});
+
+// ═══════════════════════════════════════════════════════════
+//  EDIT
+// ═══════════════════════════════════════════════════════════
+document.getElementById('editRecipeBtn').addEventListener('click', () => {
+  const r = allRecipes.find(x => x._id === currentId);
+  if (!r) return;
+  ['editRecipeId','editRecipeName','editAuthor','editAuthorBio','editRecipeCategory','editRecipeImage','editRecipeIngredients','editRecipeSteps']
+    .forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (el) el.value = [r._id, r.name, r.author, r.authorBio, r.category, r.image, r.ingredients, r.steps][i];
+    });
+  document.getElementById('recipeModal').style.display = 'none';
+  document.getElementById('editModal').style.display   = 'block';
+});
+
+document.getElementById('editForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const id     = document.getElementById('editRecipeId').value;
+  const recipe = allRecipes.find(r => r._id === id);
+  let videoUrl = recipe ? (recipe.video || '') : '';
+  const vFile  = document.getElementById('editRecipeVideo').files[0];
+  const btn    = e.target.querySelector('.btn-submit');
+  btn.disabled = true; btn.textContent = 'Saving...';
+  try {
+    if (vFile) {
+      const fd = new FormData(); fd.append('video', vFile);
+      const r  = await fetch(API + '/uploadVideo', { method: 'POST', body: fd });
+      const d  = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      videoUrl = d.videoUrl;
+    }
+    const res = await fetch(API + '/recipe/' + id, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name:        document.getElementById('editRecipeName').value.trim(),
+        author:      document.getElementById('editAuthor').value.trim(),
+        authorBio:   document.getElementById('editAuthorBio').value.trim(),
+        category:    document.getElementById('editRecipeCategory').value,
+        image:       document.getElementById('editRecipeImage').value.trim(),
+        video:       videoUrl,
+        ingredients: document.getElementById('editRecipeIngredients').value.trim(),
+        steps:       document.getElementById('editRecipeSteps').value.trim()
+      })
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error);
+    alert('✅ Updated!');
+    document.getElementById('editModal').style.display = 'none';
+    await loadRecipes();
+  } catch (err) { alert('Update failed: ' + err.message); }
+  finally { btn.disabled = false; btn.textContent = 'Update Recipe'; }
+});
+
+// ═══════════════════════════════════════════════════════════
+//  CLOSE MODALS
+// ═══════════════════════════════════════════════════════════
+document.getElementById('closeRecipeModal').onclick = () => document.getElementById('recipeModal').style.display = 'none';
+document.getElementById('closeEditModal').onclick   = () => document.getElementById('editModal').style.display   = 'none';
+window.onclick = e => {
+  if (e.target === document.getElementById('recipeModal')) document.getElementById('recipeModal').style.display = 'none';
+  if (e.target === document.getElementById('editModal'))   document.getElementById('editModal').style.display   = 'none';
+};
+
+// ═══════════════════════════════════════════════════════════
+//  SEARCH & CATEGORIES
+// ═══════════════════════════════════════════════════════════
+document.getElementById('searchInput').addEventListener('input', filterRecipes);
+document.getElementById('searchBtn').addEventListener('click', filterRecipes);
+document.querySelectorAll('.category').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.category').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeCategory = btn.dataset.category;
+    filterRecipes();
+  });
+});
+
+// ═══════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════
+setImgMode('url');
+loadRecipes();
+</script>
+
+</body>
+</html>
