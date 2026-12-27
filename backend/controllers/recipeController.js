@@ -1,20 +1,44 @@
+const mongoose = require("mongoose");
 const Recipe = require("../models/Recipe");
 const cloudinary = require("../config/cloudinary");
 const fs = require("fs");
+const fallbackRecipes = require("../data/fallbackRecipes.json");
 
-// GET /recipes - Fetch all recipes
+function isDbConnected() {
+  return mongoose.connection.readyState === 1;
+}
+
+function sendDbUnavailable(res) {
+  return res.status(503).json({
+    error: "Database is temporarily unavailable. Please try again in a moment."
+  });
+}
+
+// GET /recipes - Fetch all recipes (with fallback snapshot if MongoDB is temporarily unavailable)
 exports.getAllRecipes = async (req, res) => {
+  if (!isDbConnected()) {
+    console.warn("MongoDB unavailable in getAllRecipes; serving fallback snapshot.");
+    res.set("X-Data-Source", "fallback");
+    return res.json(fallbackRecipes);
+  }
+
   try {
     const recipes = await Recipe.find().sort({ createdAt: -1 });
+    res.set("X-Data-Source", "mongodb");
     res.json(recipes);
   } catch (error) {
-    console.error("Error in getAllRecipes:", error);
-    res.status(500).json({ error: "Failed to retrieve recipes: " + error.message });
+    console.error("Error in getAllRecipes, serving fallback snapshot:", error.message);
+    res.set("X-Data-Source", "fallback");
+    res.json(fallbackRecipes);
   }
 };
 
 // POST /addRecipe - Save a new recipe
 exports.addRecipe = async (req, res) => {
+  if (!isDbConnected()) {
+    return sendDbUnavailable(res);
+  }
+
   try {
     const { name, author, authorBio, category, image, video, ingredients, steps } = req.body;
     
@@ -141,6 +165,10 @@ exports.uploadImage = async (req, res) => {
 
 // PUT /recipe/:id - Update recipe details
 exports.updateRecipe = async (req, res) => {
+  if (!isDbConnected()) {
+    return sendDbUnavailable(res);
+  }
+
   try {
     const { id } = req.params;
     const { name, author, authorBio, category, image, video, ingredients, steps } = req.body;
@@ -179,6 +207,10 @@ exports.updateRecipe = async (req, res) => {
 
 // DELETE /recipe/:id - Delete a recipe
 exports.deleteRecipe = async (req, res) => {
+  if (!isDbConnected()) {
+    return sendDbUnavailable(res);
+  }
+
   try {
     const { id } = req.params;
     const deletedRecipe = await Recipe.findByIdAndDelete(id);

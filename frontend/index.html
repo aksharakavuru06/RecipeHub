@@ -429,7 +429,7 @@ async function doAddRecipe() {
 // ═══════════════════════════════════════════════════════════
 //  LOAD & DISPLAY RECIPES
 // ═══════════════════════════════════════════════════════════
-async function loadRecipes() {
+async function loadRecipes(retryCount = 0) {
   const grid = document.getElementById('recipeGrid');
   try {
     const res = await fetch(API + '/recipes');
@@ -437,7 +437,12 @@ async function loadRecipes() {
     allRecipes = await res.json();
     filterRecipes();
   } catch (err) {
-    grid.innerHTML = `<div class="no-recipes"><i class="fas fa-plug" style="color:#ef4444;font-size:36px"></i><p style="color:#ef4444;margin-top:10px">Cannot connect to server at ${API}<br><strong>Make sure backend is running and open this page at http://localhost:5000</strong></p></div>`;
+    if (retryCount < 1) {
+      grid.innerHTML = `<div class="no-recipes"><i class="fas fa-spinner fa-spin" style="color:#f97316;font-size:32px"></i><p style="margin-top:10px">Waking up the server, loading recipes...</p></div>`;
+      setTimeout(() => loadRecipes(retryCount + 1), 2500);
+      return;
+    }
+    grid.innerHTML = `<div class="no-recipes"><i class="fas fa-exclamation-circle" style="color:#ef4444;font-size:36px"></i><p style="color:#ef4444;margin-top:10px">Could not load recipes right now.<br><button onclick="loadRecipes(0)" style="margin-top:12px;padding:8px 18px;border:none;border-radius:8px;background:#f97316;color:#fff;cursor:pointer;font-weight:600">Try Again</button></p></div>`;
   }
 }
 

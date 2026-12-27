@@ -1,0 +1,50 @@
+[
+  {
+    "_id": "6a3d31ce3a6488bdce8effa7",
+    "name": "Hyderabadi Chicken Dum Biryani",
+    "author": "Geetha",
+    "authorBio": "Home cook",
+    "category": "Meals",
+    "image": "https://res.cloudinary.com/dlnglff5b/image/upload/v1782395307/recipe_hub_images/gkedgg9aq5gi9w5tpl89.jpg",
+    "video": "https://res.cloudinary.com/dlnglff5b/video/upload/v1782395338/recipe_hub_videos/oqkmmspfnv35lcgjpcdn.mp4",
+    "ingredients": "For the Chicken Marinade\nChicken pieces (bone-in preferred)\nYogurt (curd)\nGinger-garlic paste\nGreen chilies\nRed chili powder\nTurmeric powder\nGaram masala\nCoriander powder\nFresh coriander leaves\nMint leaves\nLemon juice\nSalt\nOil or ghee\nFor the Rice\nBasmati rice\nWhole spices (bay leaves, cinnamon, cloves, cardamom, star anise)\nSalt\nWater\nFor Layering & Dum\nFried onions (birista)\nSaffron soaked in warm milk\nGhee\nFresh mint and coriander leaves",
+    "steps": "Preparation of chicken: Marinated with yogurt, spices, and herbs to infuse flavor.\nRice cooking: Basmati rice is parboiled with whole spices for aroma.\nLayering: Chicken and rice are layered alternately, topped with fried onions, saffron milk, and ghee.\nDum process: The pot is sealed and slow-cooked (\"dum\") to allow the flavors to blend and the rice to absorb the juices from the chicken.\nServing: The biryani is presented with rich fragrance, tender chicken, and perfectly cooked grains of rice.",
+    "createdAt": "2026-06-25T13:49:02.686Z"
+  },
+  {
+    "_id": "6a3d2f3d3a6488bdce8effa4",
+    "name": "Banana Smoothie",
+    "author": "Ram",
+    "authorBio": "Culinary Student",
+    "category": "Juices",
+    "image": "https://res.cloudinary.com/dlnglff5b/image/upload/v1782394674/recipe_hub_images/s0eaapbldxopukby5pql.jpg",
+    "video": "https://res.cloudinary.com/dlnglff5b/video/upload/v1782394683/recipe_hub_videos/evehyafij1m26fh6vkhk.mp4",
+    "ingredients": "Ripe bananas, milk, and sugar (or honey as a healthier option).",
+    "steps": "Peel and slice bananas.\nAdd them to a blender with milk and sugar/honey.\nBlend until smooth and creamy.\nServing suggestion: Pour into a chilled glass and optionally top with ice cubes or nuts for extra flavor.",
+    "createdAt": "2026-06-25T13:38:05.840Z"
+  },
+  {
+    "_id": "6a3d2da03a6488bdce8effa1",
+    "name": "Chocolate Cake",
+    "author": "Rahul",
+    "authorBio": "Master Chef",
+    "category": "Desserts",
+    "image": "https://res.cloudinary.com/dlnglff5b/image/upload/v1782394235/recipe_hub_images/da8ztrkwcxnzbgi4lcmg.jpg",
+    "video": "https://res.cloudinary.com/dlnglff5b/video/upload/v1782394268/recipe_hub_videos/babnmd3rjy1zuva1n5ip.mp4",
+    "ingredients": "Dry ingredients: all-purpose flour, sugar, cocoa powder, salt, baking powder, and baking soda.\nWet ingredients: oil, milk, vanilla extract, and vinegar or lemon juice.",
+    "steps": "Method: Mix everything together, pour into an 18 cm pan, and bake at 340°F (170°C) for 35-40 minutes.\nFrosting: made with dark chocolate and heavy cream, creating a smooth ganache.",
+    "createdAt": "2026-06-25T13:31:12.251Z"
+  },
+  {
+    "_id": "6a3c42a2ec23b81cd93ca3a4",
+    "name": "Pancake",
+    "author": "Akshara",
+    "authorBio": "Home cook",
+    "category": "Breakfast",
+    "image": "https://res.cloudinary.com/dlnglff5b/image/upload/v1782334077/recipe_hub_images/jkpsrxhocfkahz4jggxt.jpg",
+    "video": "https://res.cloudinary.com/dlnglff5b/video/upload/v1782334104/recipe_hub_videos/mpvl8a1s5o4qfptyhvhk.mp4",
+    "ingredients": "Egg, sugar, salt, milk, oil, all-purpose flour, and baking powder. Vanilla essence is optional.",
+    "steps": "Mix the wet and dry ingredients until smooth.\nHeat a lightly oiled pan.\nPour batter, cook until bubbles form, then flip.",
+    "createdAt": "2026-06-24T20:48:34.404Z"
+  }
+]

@@ -45,6 +45,33 @@ app.use(express.static(frontendPath));
 // Mount API Routes FIRST (before the wildcard fallback)
 app.use("/", recipeRoutes);
 
+// Health Check Endpoint (also pings MongoDB to prevent Atlas inactivity pause)
+app.get("/health", async (req, res) => {
+  if (mongoose.connection.readyState !== 1) {
+    scheduleReconnect(0);
+    return res.status(503).json({
+      status: "degraded",
+      db: "disconnected"
+    });
+  }
+
+  try {
+    await mongoose.connection.db.admin().ping();
+    return res.status(200).json({
+      status: "ok",
+      db: "connected"
+    });
+  } catch (err) {
+    console.error("Health check MongoDB ping failed:", err.message);
+    scheduleReconnect(5000);
+    return res.status(503).json({
+      status: "degraded",
+      db: "error",
+      error: err.message
+    });
+  }
+});
+
 // Fallback: Serve index.html for any unknown routes (SPA support)
 app.get("*", (req, res) => {
   res.sendFile(path.join(frontendPath, "index.html"));
@@ -55,13 +82,55 @@ app.listen(PORT, () => {
   console.log(`SUCCESS: Server running on http://localhost:${PORT}`);
 });
 
-// Connect to MongoDB Atlas asynchronously in the background
-console.log("Connecting to MongoDB Atlas...");
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => {
+// Resilient MongoDB Atlas connection with automatic retry
+let isConnecting = false;
+let retryTimer = null;
+let retryDelayMs = 5000;
+const MAX_RETRY_DELAY_MS = 60000;
+
+function scheduleReconnect(delayMs) {
+  if (retryTimer || isConnecting || mongoose.connection.readyState === 1) return;
+  const wait = typeof delayMs === "number" ? delayMs : retryDelayMs;
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    connectToDatabase();
+  }, wait);
+}
+
+async function connectToDatabase() {
+  if (isConnecting || mongoose.connection.readyState === 1) return;
+  if (!process.env.MONGO_URI) {
+    console.error("CRITICAL ERROR: MONGO_URI environment variable is not set.");
+    return;
+  }
+
+  isConnecting = true;
+  console.log("Connecting to MongoDB Atlas...");
+  try {
+    await mongoose.connect(process.env.MONGO_URI, {
+      serverSelectionTimeoutMS: 5000
+    });
+    retryDelayMs = 5000;
     console.log("SUCCESS: Connected to MongoDB Atlas.");
-  })
-  .catch((err) => {
-    console.error("CRITICAL ERROR: Failed to connect to MongoDB Atlas on startup.");
-    console.error(err);
-  });
+  } catch (err) {
+    console.error(`MongoDB connection failed: ${err.message}. Retrying in ${retryDelayMs / 1000}s...`);
+    const nextDelay = retryDelayMs;
+    retryDelayMs = Math.min(retryDelayMs * 2, MAX_RETRY_DELAY_MS);
+    isConnecting = false;
+    scheduleReconnect(nextDelay);
+    return;
+  }
+  isConnecting = false;
+}
+
+mongoose.connection.on("disconnected", () => {
+  console.warn("MongoDB disconnected. Scheduling reconnect...");
+  scheduleReconnect(5000);
+});
+
+mongoose.connection.on("error", (err) => {
+  console.error("MongoDB connection error:", err.message);
+});
+
+// Initial connection attempt
+connectToDatabase();
