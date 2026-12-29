@@ -115,7 +115,7 @@ function connectToDatabase() {
 
   console.log("Connecting to MongoDB Atlas...");
   connectPromise = mongoose.connect(process.env.MONGO_URI, {
-    serverSelectionTimeoutMS: 5000
+    serverSelectionTimeoutMS: 15000
   })
     .then(() => {
       retryDelayMs = 5000;
